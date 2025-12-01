@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple E-Commerce</title>
+<style>
+  body { font-family: Arial; margin: 20px; }
+  h1 { text-align: center; }
+  #products {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .card { border: 1px solid #ccc; padding: 10px; border-radius: 5px; }
+  img { width: 100%; height: 180px; object-fit: cover; }
+  button { width: 100%; padding: 10px; cursor: pointer; }
+  #cartBox {
+    position: fixed;
+    top: 20px; right: 20px;
+    background: black;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+  }
+  #searchBox {
+    width: 300px;
+    padding: 10px;
+    display: block;
+    margin: auto;
+    margin-top: 20px;
+    border: 1px solid gray;
+  }
+</style>
+</head>
+
+
+<body>
+<h1>🛒E-Commerce Store</h1>
+<input type="text" id="searchBox" placeholder="Search products...">
+<div id="cartBox">Cart: <span id="cartCount">0</span></div>
+<div id="products">Waiting For Data Coming From API...</div>
+<script>
+  const cart = [];
+  const productsDiv = document.getElementById("products");
+  const cartCount = document.getElementById("cartCount");
+  const searchBox = document.getElementById("searchBox");
+  let allProducts = []; // store all products globally
+  // Fetch products
+  async function loadProducts() {
+    const res = await fetch("https://dummyjson.com/products");
+    const data = await res.json();
+    allProducts = data.products;
+    displayProducts(allProducts);
+  }
+  // Display product cards
+  function displayProducts(products) {
+    productsDiv.innerHTML = "";
+
+
+    if (products.length === 0) {
+      productsDiv.innerHTML = "<h3>No products found</h3>";
+      return;
+    }
+    console.log(products)
+    products.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${p.thumbnail}" alt="${p.title}">
+        <h3>${p.title}</h3>
+        <p>Price: ₹${p.price}</p>
+        <span>Weight:${p.weight}</span>
+        <button onclick="addToCart(${p.id})">Add to Cart</button>
+      `;
+      productsDiv.appendChild(card);
+    });
+  }
+  // Add to cart
+  function addToCart(id) {
+    cart.push(id);
+    cartCount.textContent = cart.length;
+    alert("Product added to cart!");
+  }
+  // Search filtering
+  searchBox.addEventListener("input", () => {
+    const value = searchBox.value.toLowerCase();
+    const filtered = allProducts.filter(prod =>
+      prod.title.toLowerCase().includes(value)
+    );
+    displayProducts(filtered);
+  });
+  // Start
+  loadProducts();
+</script>
+</body>
+</html>
